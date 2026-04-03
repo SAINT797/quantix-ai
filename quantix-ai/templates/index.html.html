@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantix AI</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background-color: #0a0e1a; color: #e0e0e0; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .chat-container { width: 450px; height: 650px; background: #1c2333; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; flex-direction: column; overflow: hidden; }
+        .chat-header { background: #00d4ff; color: #0a0e1a; padding: 20px; text-align: center; font-size: 1.2em; font-weight: bold; }
+        .chat-box { flex-grow: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .message { padding: 12px 18px; border-radius: 20px; max-width: 80%; word-wrap: break-word; line-height: 1.4; }
+        .user-message { background: #007bff; color: white; align-self: flex-end; border-bottom-right-radius: 5px; }
+        .bot-message { background: #2c3e50; color: #e0e0e0; align-self: flex-start; border-bottom-left-radius: 5px; }
+        .chat-input-container { display: flex; padding: 15px; border-top: 1px solid #34495e; background: #1c2333; }
+        #user-input { flex-grow: 1; border: 1px solid #34495e; background: #2c3e50; color: #e0e0e0; border-radius: 25px; padding: 12px 20px; font-size: 1em; }
+        #user-input:focus { outline: none; border-color: #00d4ff; }
+        #send-button { background: #00d4ff; color: #0a0e1a; border: none; border-radius: 50%; width: 48px; height: 48px; margin-left: 12px; cursor: pointer; font-size: 1.2em; font-weight: bold; transition: background 0.2s; }
+        #send-button:hover { background: #00a8cc; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">Quantix AI</div>
+        <div class="chat-box" id="chat-box">
+            <div class="message bot-message">Quantix AI online. Awaiting your query.</div>
+        </div>
+        <div class="chat-input-container">
+            <input type="text" id="user-input" placeholder="Type your message...">
+            <button id="send-button">➤</button>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById('chat-box');
+        const userInput = document.getElementById('user-input');
+        const sendButton = document.getElementById('send-button');
+
+        function addMessage(message, isUser) {
+            const messageElement = document.createElement('div');
+            messageElement.classList.add('message');
+            messageElement.classList.add(isUser ? 'user-message' : 'bot-message');
+            messageElement.textContent = message;
+            chatBox.appendChild(messageElement);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (message === '') return;
+
+            addMessage(message, true);
+            userInput.value = '';
+
+            try {
+                const response = await fetch('/get-response', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message }),
+                });
+                const data = await response.json();
+                addMessage(data.response, false);
+            } catch (error) {
+                addMessage('Communication error. Please try again.', false);
+                console.error('Error:', error);
+            }
+        }
+
+        sendButton.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
